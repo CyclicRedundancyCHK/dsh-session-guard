@@ -1,0 +1,6 @@
+- insert:
+    - id: session-guard
+      name: dsh-session-guard
+      disabled: true
+      config:
+        root: !!js dshHomePath('sessions')

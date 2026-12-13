@@ -1,0 +1,11 @@
+# Use the same storage directory and compression as the original backend.
+- id: session-persistence-jsonl
+  disabled: true
+- id: session-guard
+  disabled: false
+  config:
+    root: !!js dshHomePath('sessions')
+    compression: zstd
+    maxFileMiB: 64
+    maxDecodedMiB: 192
+    maxEvents: 60000

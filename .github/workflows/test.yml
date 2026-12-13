@@ -1,0 +1,49 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+  harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        dsh: ['0.2.2-rc.5', '0.3.0-rc.1']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - name: Install the released CLI outside the plugin
+        run: npm install --prefix "$RUNNER_TEMP/runtime" --ignore-scripts --no-audit --no-fund pnpm@11.25.0 @deepseek-ai/dsh@${{ matrix.dsh }}
+      - name: Install the plugin, exercise guarded opens and transfer a checkpoint
+        run: |
+          export PATH="$RUNNER_TEMP/runtime/node_modules/.bin:$PATH"
+          bundle=$(npm pack --silent --ignore-scripts)
+          node test/harness.js "$RUNNER_TEMP/runtime/node_modules/@deepseek-ai/dsh/lib/bin.js" "$PWD/$bundle" --stress

@@ -1,0 +1,57 @@
+{
+  "name": "dsh-session-guard",
+  "version": "1.0.0",
+  "description": "Check local DeepSeek Harness logs before opening and extract a small handoff without replay.",
+  "type": "module",
+  "license": "MIT",
+  "author": "CyclicRedundancyCHK",
+  "repository": "github:CyclicRedundancyCHK/dsh-session-guard",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "jsonl",
+    "zstd"
+  ],
+  "main": "./src/plugin.js",
+  "exports": {
+    ".": "./src/plugin.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "docs",
+    "cordis.patch.yml",
+    "examples",
+    "README.zh-CN.md",
+    "VALIDATION.md"
+  ],
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "0.2.2-rc.5 || 0.3.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:dsh": "node test/harness.js"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-session-persistence": "0.2.2-rc.5 || 0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-persistence-jsonl": "0.2.2-rc.5 || 0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "~3.19.0 || ~3.20.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-session-persistence": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-session-persistence-jsonl": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  }
+}
